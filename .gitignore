@@ -1,0 +1,4 @@
+.godot/
+*.exe
+*.pck
+export_credentials.cfg
