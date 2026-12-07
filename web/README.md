@@ -20,7 +20,7 @@ Chrome에서 두 행성의 궤도를 따라 연주하는 정적 웹 리듬게임
 
 ## 타이밍과 호환 범위
 
-AudioContext의 출력 시각과 키·터치 이벤트의 타임스탬프를 비교합니다. 각 타일의 입력 시각, 회전 방향과 변속 위치는 재생 전에 계산합니다. 판정 범위는 BPM, 각도, 난이도, ScaleMargin에 따라 달라지며 기본 상수는 src/play.ts에서 조정할 수 있습니다.
+AudioContext의 출력 시각과 키·터치 이벤트의 타임스탬프를 비교합니다. 각 타일의 입력 시각, 회전 방향과 변속 위치는 재생 전에 계산합니다. 판정 범위는 BPM, 각도, 난이도, ScaleMargin에 따라 달라지며 Perfect, Early/Late Perfect, Early/Late의 기본 경계는 각각 30°, 45°, 60°입니다. 빠른 BPM에서는 등급별 최소 허용 시간이 적용됩니다. 이른 입력 한 번은 회복할 수 있고 연타가 누적되면 Overload가 발생합니다. [판정 계산](https://7thbeat.notion.site/Timing-Window-Calculations-a80645e4f14f487b9696a244e1727c57) · [Overload 설명](https://7thbeat.notion.site/Overload-Mechanic-6e344f3987e441308228377a68822b5b)
 
 설정과 가져오기 보고서의 **이벤트 호환성 표**에 지원 범위를 표시합니다. 복합 충돌 장식, 조건부 타이밍 이벤트, 일부 분할 회전은 차단합니다. 일부 셰이더, 특수 트랙 스타일, 시각적 조건 분기는 경고 후 간소화합니다. 기본 효과음은 독립적으로 합성합니다.
 

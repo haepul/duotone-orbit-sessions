@@ -337,7 +337,7 @@ function timeAt(tempos: Tempo[], beat: number) {
     ]
   return tempo.time + ((beat - tempo.beat) * 60) / tempo.bpm
 }
-function beatAt(tempos: Tempo[], time: number) {
+export function beatAt(tempos: Tempo[], time: number) {
   const tempo =
     tempos[
       Math.max(

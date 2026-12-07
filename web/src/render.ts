@@ -20,6 +20,8 @@ export interface StageView {
   state: string
   currentIndex: number
   visualTime: number
+  judgmentIndex?: number
+  lastErrorMs?: number | null
   judgment?: string | null
   judgments?: number
 }
@@ -302,8 +304,11 @@ export class StageRenderer {
         element.dataset.grade = view.judgment === 'Perfect' ? 'perfect' : view.judgment.includes('Perfect') ? 'close' : 'off'
         element.setAttribute('aria-hidden', 'true')
         element.textContent = view.judgment
+        if (view.lastErrorMs != null && view.judgment !== 'Perfect') {
+          element.textContent += ' ' + (view.lastErrorMs > 0 ? '+' : '') + Math.round(view.lastErrorMs) + ' ms'
+        }
         this.host.append(element)
-        this.labels.push({ time: view.visualTime, floor: view.currentIndex, element })
+        this.labels.push({ time: view.visualTime, floor: view.judgmentIndex ?? view.currentIndex, element })
         if (this.labels.length > 5) this.labels.shift()!.element.remove()
       }
     }

@@ -42,7 +42,7 @@ function sequence(times = [-0.5, 0, 0.5, 1]): Timeline {
     offset: 0,
     warnings: [],
     events: [],
-    tempos: [],
+    tempos: [{ time: 0, beat: 0, bpm: 120 }],
     settings: {},
     channels: {},
     trackEvents: [],
@@ -81,17 +81,21 @@ afterEach(() => {
 })
 
 describe('angle- and tempo-based judgment', () => {
-  it('reduces the window for fast and short turns, and honors the chart margin', () => {
-    const window = (bpm: number, sweep: number, margin = 1) =>
-      JudgmentSystem.window({ bpm, sweep, margin }, 'normal')
-    expect(window(180, 180)).toBeLessThan(window(100, 180))
-    expect(window(120, 45)).toBeLessThan(window(120, 180))
-    expect(window(120, 180, 0.4)).toBeLessThan(window(120, 180))
+  it('uses 30, 45 and 60 degrees with separate high-tempo floors and chart scaling', () => {
+    const limits = JudgmentSystem.windows({ bpm: 180, margin: 1 }, 'normal')
+    expect(limits.perfect).toBeCloseTo(1 / 18)
+    expect(limits.near).toBeCloseTo(1 / 12)
+    expect(limits.outer).toBeCloseTo(1 / 9)
+    for (const [difficulty, outer] of [['lenient', .091], ['normal', .065], ['strict', .040]] as const) {
+      expect(JudgmentSystem.windows({ bpm: 1000, margin: 1 }, difficulty)).toEqual({ perfect:.025, near:.03, outer })
+    }
+    expect(JudgmentSystem.windows({ bpm: 180, margin: .5 }, 'normal').outer).toBeCloseTo(limits.outer / 2)
   })
-  it('distinguishes all seven signed input judgments', () => {
-    expect([-1.1, -0.9, -0.4, 0, 0.4, 0.9, 1.1].map((x) => JudgmentSystem.evaluate(x, 1).label)).toEqual(
-      ['Too Early', 'Very Early', 'Early Perfect', 'Perfect', 'Late Perfect', 'Very Late', 'Too Late'],
-    )
+  it('includes the exact boundary on either side of each grade', () => {
+    const limits = JudgmentSystem.windows({ bpm: 120, margin: 1 }, 'normal')
+    const grade = (ms: number) => JudgmentSystem.evaluate(ms / 1000, limits).label
+    expect([-167, -166, -125, -83, 83, 125, 166, 167].map(grade)).toEqual(
+      ['Too Early', 'Early', 'Early Perfect', 'Perfect', 'Perfect', 'Late Perfect', 'Late', 'Too Late'])
   })
 })
 
@@ -148,6 +152,44 @@ describe('audio-driven game loop', () => {
     await game.restart()
     clock.cursor = 1.5
     expect(game.view()).toMatchObject({ state: 'complete', misses: 3, currentIndex: 3, accuracy: 0 })
+  })
+  it('credits the intended practice tile when its input arrives before the timeout tick', async () => {
+    const { game } = await run()
+    game.configure({ mode: 'practice' })
+    game.tap(500)
+    expect(game.view()).toMatchObject({ currentIndex: 2, misses: 1, hits: 1, judgment: 'Perfect', judgmentIndex: 2 })
+  })
+  it('lets a queued timestamped key settle after a main-thread stall and still expires absent input', async () => {
+    const wall = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    try {
+      const { game, clock } = await run()
+      clock.cursor = .3
+      wall.mockReturnValue(1400)
+      expect(game.view().state).toBe('playing')
+      game.tap(55)
+      expect(game.view()).toMatchObject({ hits: 1, misses: 0, judgment: 'Perfect' })
+      wall.mockReturnValue(1800)
+      clock.cursor = .8
+      game.view()
+      wall.mockReturnValue(1840)
+      expect(game.view()).toMatchObject({ state: 'failed', judgmentIndex: 2 })
+    } finally { wall.mockRestore() }
+  })
+  it('rejects an actually late stamp even when frame recovery is active', async () => {
+    const { game } = await run()
+    game.tap(200)
+    expect(game.view()).toMatchObject({ state: 'failed', hits: 0, judgment: 'Too Late', judgmentIndex: 1 })
+  })
+  it('recovers from a stray early tap and applies overload for repeated extra taps', async () => {
+    const { game } = await run()
+    game.tap(0)
+    game.tap(100)
+    expect(game.view()).toMatchObject({ currentIndex: 1, state: 'playing', judgment: 'Too Early', judgmentIndex: 2 })
+    game.tap(500)
+    expect(game.view()).toMatchObject({ currentIndex: 2, hits: 2 })
+    game.tap(540)
+    game.tap(560)
+    expect(game.view()).toMatchObject({ state: 'failed', judgment: 'Overload', judgmentIndex: 3 })
   })
   it('accounts for a real-world input offset at altered playback speed', async () => {
     const { game, clock } = await run()

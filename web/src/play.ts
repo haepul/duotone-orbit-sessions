@@ -1,5 +1,5 @@
 import { acceptsKey, gameplayStroke, savedBindings, type KeyBindings } from './keybindings'
-import { freeRoamTap, resetFreeRoam, type Timeline } from './chart'
+import { beatAt, freeRoamTap, resetFreeRoam, type Timeline } from './chart'
 import { AudioEngine, type LevelAudio } from './audio'
 
 export type Mode = 'normal' | 'practice'
@@ -7,12 +7,13 @@ export type Difficulty = 'lenient' | 'normal' | 'strict'
 export type PlayState = 'ready' | 'loading' | 'countdown' | 'playing' | 'paused' | 'failed' | 'complete'
 export type Judgment =
   | 'Too Early'
-  | 'Very Early'
+  | 'Early'
   | 'Early Perfect'
   | 'Perfect'
   | 'Late Perfect'
-  | 'Very Late'
+  | 'Late'
   | 'Too Late'
+  | 'Overload'
   | 'Miss'
 type Target = Timeline['tiles'][number]
 
@@ -48,6 +49,7 @@ export interface PlayView {
   meanErrorMs: number
   lastErrorMs: number | null
   judgment: Judgment | ''
+  judgmentIndex: number
   combo: number
   maxCombo: number
   misses: number
@@ -59,33 +61,30 @@ export interface PlayView {
   checkpointUsed: boolean
 }
 
-// Original tuning in degrees and real seconds. The duration guard deliberately
-// narrows short turns so a neighbouring hit cannot consume the next tile.
-export const JUDGMENT_TUNING = {
-  degrees: { lenient: 77, normal: 60, strict: 42 },
-  maximum: { lenient: 0.215, normal: 0.165, strict: 0.12 },
-  perfect: 0.23,
-  nearPerfect: 0.62,
-  missGrace: 0.038,
-}
+// Thresholds are chart seconds. Real-time minima are converted using playback rate.
+const minimumOuter = { lenient: 0.091, normal: 0.065, strict: 0.040 }
+const dispatchGrace = 0.038
 export class JudgmentSystem {
-  static window(target: Pick<Target, 'sweep' | 'bpm' | 'margin'>, difficulty: Difficulty, rate = 1) {
-    const beat = 60 / target.bpm
-    const sweep = Math.max(0.01, Math.abs(target.sweep))
-    const angle = Math.min(JUDGMENT_TUNING.degrees[difficulty] * target.margin, sweep * 0.47)
-    return Math.max(0.001, Math.min((beat * angle) / 180, JUDGMENT_TUNING.maximum[difficulty] * rate))
+  static windows(tile: Pick<Target, 'bpm' | 'margin'>, difficulty: Difficulty, rate = 1) {
+    return {
+      perfect: Math.max(10 / tile.bpm, 0.025 * rate) * tile.margin,
+      near: Math.max(15 / tile.bpm, 0.030 * rate) * tile.margin,
+      outer: Math.max(20 / tile.bpm, minimumOuter[difficulty] * rate) * tile.margin,
+    }
   }
-  static evaluate(error: number, window: number): { label: Judgment; success: boolean; score: number } {
-    const fraction = Math.abs(error / window)
-    if (fraction > 1) return { label: error < 0 ? 'Too Early' : 'Too Late', success: false, score: 0 }
-    if (fraction <= JUDGMENT_TUNING.perfect) return { label: 'Perfect', success: true, score: 1 }
-    if (fraction <= JUDGMENT_TUNING.nearPerfect)
+  static evaluate(error: number, limits: ReturnType<typeof JudgmentSystem.windows>): { label: Judgment; success: boolean; score: number } {
+    const distance = Math.abs(error)
+    if (distance <= limits.perfect + 1e-9) return { label: 'Perfect', success: true, score: 1 }
+    if (distance <= limits.near + 1e-9)
       return { label: error < 0 ? 'Early Perfect' : 'Late Perfect', success: true, score: 0.93 }
-    return { label: error < 0 ? 'Very Early' : 'Very Late', success: true, score: 0.67 }
+    if (distance <= limits.outer + 1e-9)
+      return { label: error < 0 ? 'Early' : 'Late', success: true, score: 0.67 }
+    return { label: error < 0 ? 'Too Early' : 'Too Late', success: false, score: 0 }
   }
 }
 
 const freshStats = () => ({
+  judgmentIndex: 0,
   hits: 0,
   misses: 0,
   combo: 0,
@@ -115,6 +114,12 @@ export class GameEngine {
   private firstTarget = 0
   private countdownTicks = 0
   private settings: PlaySettings = { ...defaultSettings, keys: [...defaultSettings.keys] }
+  private overload = 0
+  private overloadBeat = 0
+  private lastPollWall = 0
+  private lastPollSong = 0
+  private deferUntil = 0
+  private deferFrom = 0
   private timer?: ReturnType<typeof setInterval>
   private binding?: InputManager
   onchange?: (view: PlayView) => void
@@ -161,6 +166,8 @@ export class GameEngine {
     this.binding?.clear()
     this.currentIndex = 0
     this.stats = freshStats()
+    this.overload = 0
+    this.overloadBeat = 0
     this.checkpoint = { index: 0, stats: freshStats() }
     this.usedCheckpoint = false
     this.partial.clear()
@@ -239,6 +246,9 @@ export class GameEngine {
     )
   }
   private startTimer() {
+    this.lastPollWall = performance.now()
+    this.lastPollSong = this.audio.time()
+    this.deferUntil = 0
     if (this.timer !== undefined) clearInterval(this.timer)
     this.timer = setInterval(() => {
       this.audio.scheduleGuide()
@@ -283,7 +293,7 @@ export class GameEngine {
     this.notify()
   }
   private window(tile: Target) {
-    return JudgmentSystem.window(tile, this.settings.difficulty, this.rate)
+    return JudgmentSystem.windows(tile, this.settings.difficulty, this.rate)
   }
   private corrected(time: number) {
     return time - (this.settings.inputOffsetMs * this.rate) / 1000
@@ -292,16 +302,29 @@ export class GameEngine {
   tap(stamp = performance.now(), token = 'manual') {
     if (!this.active) return
     const eventTime = this.audio.time(stamp)
-    if (this.hold) {
-      if (this.hold.token === null) this.hold.token = token
-      return
-    }
+    if (eventTime < this.leadEnd && this.countdownTicks) return
     if (this.state === 'countdown') {
-      if (eventTime < this.leadEnd) return
       this.state = 'playing'
     }
     const corrected = this.corrected(eventTime)
     const chart = this.timeline!
+    if (this.settings.mode === 'practice') {
+      // A valid hit on a later tile can arrive before the timeout callback for
+      // an earlier one. Retire expired targets in chart order before judging it.
+      const initial = this.currentIndex
+      while (this.currentIndex + 2 < chart.tiles.length) {
+        const expired = chart.tiles[this.currentIndex + 1]
+        const following = chart.tiles[this.currentIndex + 2]
+        if (corrected <= expired.time + this.window(expired).outer ||
+            corrected < following.time - this.window(following).outer) break
+        this.skipMiss()
+      }
+      if (this.currentIndex !== initial) this.notify()
+    }
+    if (this.hold) {
+      if (this.hold.token === null) this.hold.token = token
+      return
+    }
     const next = chart.tiles[this.currentIndex + 1]
     if (!next) return
     if (freeRoamTap(chart, this.currentIndex, corrected)) return
@@ -309,7 +332,16 @@ export class GameEngine {
     const error = corrected - next.time
     const result = JudgmentSystem.evaluate(error, this.window(next))
     if (!result.success) {
-      this.mistake(result.label, error, result.label === 'Too Late', eventTime)
+      if (result.label === 'Too Early') {
+        // An input in the gap after an expired target cannot miss it twice.
+        if (this.stats.judgment === 'Miss' && this.settings.mode === 'practice') return
+        const beat = beatAt(chart.tempos, corrected)
+        this.overload = Math.max(0, this.overload - 40 * Math.max(0, beat - this.overloadBeat)) + 50
+        this.overloadBeat = beat
+        const overloaded = this.overload >= 100
+        if (overloaded) this.overload = 0
+        this.mistake(overloaded ? 'Overload' : 'Too Early', error, false, eventTime, !overloaded)
+      } else this.mistake(result.label, error, true, eventTime)
       return
     }
     // Simultaneous taps require distinct, overlapping physical controls.
@@ -359,6 +391,7 @@ export class GameEngine {
     else this.mistake(result.label, error, true, now)
   }
   private record(judgment: Judgment, error: number | null) {
+    this.stats.judgmentIndex = this.currentIndex + 1
     this.stats.judgment = judgment
     this.stats.lastErrorMs = error === null ? null : (error * 1000) / this.rate
     if (this.stats.lastErrorMs !== null) {
@@ -366,12 +399,12 @@ export class GameEngine {
       this.stats.samples++
     }
   }
-  private mistake(label: Judgment, error: number | null, advance: boolean, eventTime: number) {
+  private mistake(label: Judgment, error: number | null, advance: boolean, eventTime: number, recoverable = false) {
     this.stats.misses++
     this.stats.combo = 0
     this.record(label, error)
     this.partial.clear()
-    if (this.settings.mode === 'normal') this.finish('failed', eventTime)
+    if (this.settings.mode === 'normal' && !recoverable) this.finish('failed', eventTime)
     else {
       if (advance) this.currentIndex++
       this.checkCompletion(eventTime)
@@ -397,15 +430,39 @@ export class GameEngine {
       this.state = 'playing'
       this.notify()
     }
-    const corrected = this.corrected(now)
-    this.checkCompletion(now)
+    const wall = performance.now()
+    if (wall - this.lastPollWall > 55) {
+      // Give timestamped keys already queued during a long main-thread task
+      // one dispatch interval. Never widen the accepted event-time window.
+      this.deferFrom = this.lastPollSong
+      this.deferUntil = wall + dispatchGrace * 1000
+    }
+    this.lastPollWall = wall
+    this.lastPollSong = now
+    const frontier = wall < this.deferUntil ? this.deferFrom : now
+    const corrected = this.corrected(frontier) - dispatchGrace * this.rate
+    const initial = this.currentIndex
     while (this.active) {
       const next = this.timeline!.tiles[this.currentIndex + 1]
-      if (!next || corrected < next.time + this.window(next) + JUDGMENT_TUNING.missGrace * this.rate)
-        break
-      this.hold = undefined
-      this.mistake('Miss', null, true, now)
+      if (!next || corrected <= next.time + this.window(next).outer) break
+      if (this.settings.mode === 'normal') {
+        this.mistake('Miss', null, false, now)
+        return
+      }
+      this.skipMiss()
     }
+    if (initial !== this.currentIndex) {
+      this.checkCompletion(now)
+      this.notify()
+    }
+  }
+  private skipMiss() {
+    this.hold = undefined
+    this.partial.clear()
+    this.stats.misses++
+    this.stats.combo = 0
+    this.record('Miss', null)
+    this.currentIndex++
   }
   private notify() {
     this.onchange?.(this.snapshot())
@@ -439,6 +496,7 @@ export class GameEngine {
       meanErrorMs: s.samples ? s.signedError / s.samples : 0,
       lastErrorMs: s.lastErrorMs,
       judgment: s.judgment,
+      judgmentIndex: s.judgmentIndex,
       combo: s.combo,
       maxCombo: s.maxCombo,
       misses: s.misses,

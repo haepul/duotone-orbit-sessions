@@ -374,7 +374,9 @@ function update(v: PlayView) {
     const detail =
       v.state === 'paused'
         ? '준비되면 이어서 연주하세요.'
-        : (v.judgment || 'Perfect') +
+        : (v.state === 'failed' ? v.judgmentIndex + '번째 타일 · ' : '') +
+          (v.judgment || 'Perfect') +
+          (v.lastErrorMs === null ? '' : ' (' + (v.lastErrorMs > 0 ? '+' : '') + Math.round(v.lastErrorMs) + ' ms)') +
           ' · 정확도 ' +
           v.accuracy.toFixed(1) +
           '% · 최고 ' +
@@ -673,7 +675,7 @@ window.addEventListener(
     if (e.code === 'Escape' && (game.active || game.view().state === 'paused')) {
       e.preventDefault()
       void action()
-    } else if (e.code === 'KeyR' && ['paused','failed','complete'].includes(game.view().state)) {
+    } else if (e.code === 'KeyR' && !game.active && ['paused','failed','complete'].includes(game.view().state)) {
       e.preventDefault()
       el('restart').click()
     }
