@@ -1,0 +1,26 @@
+{
+  "name": "duotone-orbit-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build:pages": "tsc --noEmit && vite build --config vite.pages.config.ts"
+  },
+  "dependencies": {
+    "pixi.js": "8.9.2",
+    "fflate": "0.8.2",
+    "json5": "2.2.3"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "vite": "6.4.1",
+    "vitest": "3.2.4",
+    "@playwright/test": "1.55.1",
+    "vite-plugin-singlefile": "2.3.0"
+  }
+}

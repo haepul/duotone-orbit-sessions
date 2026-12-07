@@ -1,0 +1,23 @@
+import { brand, icon } from './icons'
+export const shell = `
+<header><div class="bar"><button class="brand" id="home" aria-label="듀오톤 플레이 스테이션">${brand}</button>
+<nav aria-label="스튜디오"><button data-page="station" class="active">${icon('station')}플레이</button><button data-page="library">${icon('library')}라이브러리</button><button data-page="editor">${icon('edit')}에디터</button></nav>
+<div class="nav-tools"><button class="iconbutton" id="mute" title="음소거" aria-label="음소거">${icon('sound')}</button><span></span><button class="iconbutton" id="settings" title="설정" aria-label="설정">${icon('settings')}</button></div></div></header>
+<main><section id="station-page"><div class="pagehead"><div><h1>트랙 셀렉트<span class="heading-dot"></span></h1><p>회전하는 행성이 다음 타일 중심에 닿는 순간, 키를 눌러 연주하세요.</p></div><div class="engine-status"><i></i><span id="engine-status">엔진 준비 완료</span></div></div>
+<div class="station-grid"><div class="stage-card" id="stage-card">
+<div id="field"><div id="canvas-host"></div><div class="stage-top"><span class="stage-badge"><i></i><span id="stage-state">STANDBY</span></span><button id="expand" class="glassbutton" aria-label="전체 화면" title="전체 화면">${icon('full', 17)}</button></div>
+<div class="titleplate" id="titleplate"><div class="trackcode" id="trackcode">ORIGINAL TRACK&nbsp; / &nbsp;01</div><div class="trackname" id="trackname">First Light</div><div class="trackauthor">${icon('disc', 14)}<span id="trackauthor">Duotone Studio</span></div></div>
+<div id="livefeedback" aria-live="off"></div><div id="stateoverlay" hidden></div></div>
+<div class="transport"><div class="seek-info"><span id="elapsed">00:00</span><div class="progress-rail" role="progressbar" aria-label="곡 진행" aria-valuemin="0" aria-valuemax="100"><i id="progress"></i></div><span id="duration">00:00</span></div>
+<div class="transport-controls"><button id="start" class="primary">${icon('play', 16)}<span>플레이 시작</span></button><button id="restart" class="transport-icon" aria-label="다시 시작" title="다시 시작">${icon('restart')}</button><div class="volume">${icon('sound', 17)}<input type="range" min="0" max="100" step="1" id="volume" aria-label="음량"></div><button id="speed" class="speed" title="재생 속도 변경">1.00×</button></div></div></div>
+<aside class="library-panel panel"><div class="panel-title"><h2>${icon('library')}트랙 목록</h2><span class="count" id="trackcount">03</span></div><input id="track-search" type="search" aria-label="곡 또는 아티스트 검색" placeholder="곡 또는 아티스트 검색"><div id="tracklist"></div><p id="track-empty" hidden>검색 결과가 없습니다.</p>
+<button class="import-strip" id="import-open">${icon('upload', 16)}ZIP 맵 가져오기</button>
+<div class="modeblock"><div class="small-heading"><span>플레이 모드</span><button class="quiet-icon" id="mode-help" aria-label="플레이 모드 설명">${icon('info', 15)}</button></div><div class="segment"><button data-mode="normal" class="selected">${icon('target', 15)}기본 모드</button><button data-mode="practice">${icon('restart', 15)}연습 모드</button></div></div></aside>
+</div>
+<div class="analysis-panel panel"><div class="panel-title"><h2>${icon('beat')}플레이 모니터</h2><button class="textbutton" id="records">${icon('history', 15)}기록 보기</button></div><div class="monitors"><div class="metric"><span>정확도</span><strong id="accuracy">—<small>%</small></strong></div><div class="metric"><span>콤보</span><strong id="combo">0<small>×</small></strong></div><div class="metric"><span>타일 진행</span><strong id="tile-count">0<small> / 72</small></strong></div><div class="timing"><div><span>입력 타이밍</span><b id="ms">— ms</b></div><div class="timing-ruler"><i id="needle"></i></div><div class="ruler-labels"><span>EARLY</span><span>PERFECT</span><span>LATE</span></div></div></div></div>
+<div class="shortcuts"><span>${icon('key', 17)} 키보드</span><span><kbd>모든 키</kbd><span id="keyhint">리듬 입력</span></span><span><kbd>Esc</kbd> 일시 정지</span><span><kbd>R</kbd> 실패·정지 후 재시작</span></div>
+</section>
+<section id="library-page" hidden><div class="pagehead"><div><h1>트랙 라이브러리<span class="heading-dot"></span></h1><p>오리지널 트랙과 이 기기에 저장한 채보를 선택하세요.</p></div><button class="primary" id="library-import">${icon('upload', 17)}채보 가져오기</button></div><div id="library-grid"></div></section>
+<section id="editor-page" hidden><div class="pagehead"><div><h1>채보 에디터<span class="heading-dot"></span></h1><p>방향을 선택해 타일을 놓고, 완성한 경로를 직접 연주하세요.</p></div></div><div id="editor-root"></div></section>
+</main><footer><span class="footerlogo">${brand}</span><span>ORBIT RHYTHM STUDIO</span><span class="footver">ENGINE v1.0</span></footer>
+<dialog id="modal"><div class="dialoghead"><h2 id="modal-title"></h2><button class="iconbutton" id="close-modal" aria-label="닫기">${icon('close', 19)}</button></div><div id="modal-body"></div></dialog><div id="toast" role="status" hidden></div>`

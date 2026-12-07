@@ -1,0 +1,813 @@
+[
+  {
+    "name": "free-reverse",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        180,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "FreeRoam",
+          "size": [
+            4,
+            4
+          ],
+          "duration": 8
+        },
+        {
+          "floor": 1,
+          "eventType": "Twirl"
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      4750.000019,
+      5500.000019,
+      6500.000019
+    ]
+  },
+  {
+    "name": "free-turn",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        180,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "FreeRoam",
+          "size": [
+            4,
+            4
+          ],
+          "duration": 8
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      4250.000019,
+      4500.000019,
+      5500.000019
+    ]
+  },
+  {
+    "name": "hold-multi",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        120,
+        240,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        },
+        {
+          "floor": 2,
+          "eventType": "Hold",
+          "duration": 1,
+          "distanceMultiplier": 100
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      583.33336,
+      2583.33336,
+      3583.33336,
+      4583.33336
+    ]
+  },
+  {
+    "name": "hold-zero",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        45,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "Hold",
+          "duration": 0,
+          "distanceMultiplier": 100
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      750.000019,
+      1125.000019,
+      1750.000019
+    ]
+  },
+  {
+    "name": "multi-midspin-double",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        999,
+        999,
+        0,
+        90,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      333.33336,
+      1083.33336,
+      1166.666701,
+      1750.000041
+    ]
+  },
+  {
+    "name": "multi-midspin-switch",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        999,
+        270,
+        0,
+        999,
+        0,
+        90,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 3,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        },
+        {
+          "floor": 5,
+          "eventType": "MultiPlanet",
+          "planets": "TwoPlanets"
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      750.000019,
+      1000.000019,
+      1083.33336,
+      2083.33336,
+      2333.33336,
+      3083.33336
+    ]
+  },
+  {
+    "name": "multi-midspin",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        999,
+        270,
+        0,
+        999,
+        0,
+        90,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        },
+        {
+          "floor": 6,
+          "eventType": "MultiPlanet",
+          "planets": "TwoPlanets"
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      583.33336,
+      833.33336,
+      916.666701,
+      1916.666701,
+      2166.666701,
+      2916.666701
+    ]
+  },
+  {
+    "name": "multi-opening",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 0,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      583.33336,
+      916.666701
+    ]
+  },
+  {
+    "name": "multi-repeat",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        },
+        {
+          "floor": 2,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        },
+        {
+          "floor": 3,
+          "eventType": "MultiPlanet",
+          "planets": "TwoPlanets"
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      583.33336,
+      916.666701,
+      1416.666701,
+      1916.666701
+    ]
+  },
+  {
+    "name": "multi-switch",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        120,
+        180,
+        270,
+        0,
+        0,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        },
+        {
+          "floor": 3,
+          "eventType": "MultiPlanet",
+          "planets": "TwoPlanets"
+        },
+        {
+          "floor": 5,
+          "eventType": "MultiPlanet",
+          "planets": "ThreePlanets"
+        },
+        {
+          "floor": 6,
+          "eventType": "Twirl"
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      583.33336,
+      1583.33336,
+      1916.666693,
+      2166.666693,
+      2250.000034,
+      2583.333375,
+      2916.666716
+    ]
+  },
+  {
+    "name": "opening-reverse",
+    "chart": {
+      "angleData": [
+        180,
+        0,
+        180,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [],
+      "decorations": []
+    },
+    "expectedMs": [
+      -249.999981,
+      750.000019,
+      1750.000019,
+      2750.000019
+    ]
+  },
+  {
+    "name": "pause-angle",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        0,
+        180,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "Twirl"
+        },
+        {
+          "floor": 1,
+          "eventType": "Pause",
+          "duration": 3
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      2500.000019,
+      2750.000019,
+      3750.000019,
+      4750.000019
+    ]
+  },
+  {
+    "name": "pitch-100",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        0,
+        999,
+        45,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 2,
+          "eventType": "SetSpeed",
+          "speedType": "Bpm",
+          "beatsPerMinute": 240
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      500.000019,
+      875.000019,
+      1312.500019,
+      1625.000019
+    ]
+  },
+  {
+    "name": "pitch-125",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        0,
+        999,
+        45,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 125,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 2,
+          "eventType": "SetSpeed",
+          "speedType": "Bpm",
+          "beatsPerMinute": 240
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      500.000019,
+      875.000019,
+      1312.500019,
+      1625.000019
+    ]
+  },
+  {
+    "name": "pitch-200",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        0,
+        999,
+        45,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 200,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 2,
+          "eventType": "SetSpeed",
+          "speedType": "Bpm",
+          "beatsPerMinute": 240
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      500.000019,
+      875.000019,
+      1312.500019,
+      1625.000019
+    ]
+  },
+  {
+    "name": "pitch-50",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        0,
+        999,
+        45,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 50,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 2,
+          "eventType": "SetSpeed",
+          "speedType": "Bpm",
+          "beatsPerMinute": 240
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      500.000019,
+      875.000019,
+      1312.500019,
+      1625.000019
+    ]
+  },
+  {
+    "name": "pitch-75",
+    "chart": {
+      "angleData": [
+        0,
+        90,
+        0,
+        999,
+        45,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 75,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 2,
+          "eventType": "SetSpeed",
+          "speedType": "Bpm",
+          "beatsPerMinute": 240
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      500.000019,
+      875.000019,
+      1312.500019,
+      1625.000019
+    ]
+  },
+  {
+    "name": "relative-midspin",
+    "chart": {
+      "angleData": [
+        90,
+        999,
+        162,
+        213.42857142857144,
+        999,
+        333.42857142857144
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [],
+      "decorations": []
+    },
+    "expectedMs": [
+      0.000019,
+      800.000019,
+      1157.14287,
+      1823.809494
+    ]
+  },
+  {
+    "name": "relative",
+    "chart": {
+      "angleData": [
+        0,
+        72,
+        0,
+        51.428571428571445,
+        0,
+        120,
+        180,
+        120,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      550.000019,
+      1250.000019,
+      1607.142881,
+      2250.000019,
+      2416.666686,
+      2750.000019,
+      3416.666686,
+      4250.000019
+    ]
+  },
+  {
+    "name": "single-tempo-offset",
+    "chart": {
+      "angleData": [
+        0,
+        0,
+        90,
+        0
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [
+        {
+          "floor": 1,
+          "eventType": "SetSpeed",
+          "speedType": "Multiplier",
+          "bpmMultiplier": 2,
+          "angleOffset": 90
+        }
+      ],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      625.000014,
+      750.000014,
+      1125.000014
+    ]
+  },
+  {
+    "name": "singles",
+    "chart": {
+      "angleData": [
+        0,
+        15,
+        30,
+        45,
+        60,
+        75,
+        90,
+        105,
+        120,
+        135,
+        150,
+        165,
+        180,
+        195,
+        210,
+        225,
+        240,
+        255,
+        270,
+        285,
+        300,
+        315,
+        330,
+        345
+      ],
+      "settings": {
+        "version": 13,
+        "bpm": 120,
+        "offset": 250,
+        "pitch": 100,
+        "countdownTicks": 4
+      },
+      "actions": [],
+      "decorations": []
+    },
+    "expectedMs": [
+      250.000019,
+      708.333352,
+      1166.666686,
+      1625.000019,
+      2083.333352,
+      2541.666686,
+      3000.000019,
+      3458.333352,
+      3916.666686,
+      4375.000019,
+      4833.333352,
+      5291.666686,
+      5750.000019,
+      6208.333352,
+      6666.666686,
+      7125.000019,
+      7583.333352,
+      8041.666686,
+      8500.000019,
+      8958.333352,
+      9416.666686,
+      9875.000019,
+      10333.333352,
+      10791.666686
+    ]
+  }
+]
