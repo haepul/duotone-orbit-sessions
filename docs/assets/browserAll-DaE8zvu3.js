@@ -1,1 +1,0 @@
-import{extensions as i,AccessibilitySystem as t,Container as e,accessibilityTarget as n,EventSystem as a,FederatedContainer as d,DOMPipe as m}from"./lib-D2tETHE4.js";import"./webworkerAll-DOiRUCRI.js";import"./index-DNkp38hm.js";i.add(t);i.mixin(e,n);i.add(a);i.mixin(e,d);i.add(m);

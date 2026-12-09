@@ -16,7 +16,7 @@ export function tileOutline(tile: Point, before?: Point, after?: Point): Point[]
   const next = after ?? point(2 * tile.x - previous.x, 2 * tile.y - previous.y)
   const incoming = direction(previous, tile), outgoing = direction(tile, next)
   const a = mid(previous, tile), b = mid(tile, next)
-  const n = perp(incoming), m = perp(outgoing), halfWidth = 0.35
+  const n = perp(incoming), m = perp(outgoing), halfWidth = 0.265
   const dot = incoming.x * outgoing.x + incoming.y * outgoing.y
   if (dot < -0.999) {
     const tip = shift(tile, incoming, halfWidth)

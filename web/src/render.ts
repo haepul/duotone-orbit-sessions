@@ -27,7 +27,7 @@ export interface StageView {
 }
 type Shape = { kind: 'face' | 'line'; points: Point[]; color: number; alpha: number; width: number }
 type Orb = { at: Point; size: number; kind: PlanetKind }
-type TrailFrame = { time: number; planets: Planet[] }
+type TrailFrame = { time: number; index: number; planets: Planet[] }
 type TrailPoint = Point & { strength: number }
 const ink: Record<PlanetKind, number> = { fire: 0xff514e, ice: 0x419dff, extra: 0xc796ff }
 const TAU = Math.PI * 2
@@ -432,7 +432,7 @@ export class StageRenderer {
         continue
       const lit = !preview && i <= index && index > 0
       const since = chart ? Math.max(0, time - chart.tiles[i].time) : 0
-      this.tile(camera, tile, route[i], route[i - 1], route[i + 1], lit ? .56 + .4 * Math.exp(-since * 2.6) : 0)
+      this.tile(camera, tile, route[i], route[i - 1], route[i + 1], lit ? .72 + .24 * Math.exp(-since * 3.5) : 0)
     }
     const cells = chart ? sampleFreeRoam(chart, index, time) : undefined
     if (cells)
@@ -458,15 +458,15 @@ export class StageRenderer {
       const orbit = Math.hypot(moving.x - fixed.x, moving.y - fixed.y)
       const point = (angle: number) =>
         projectPlanet(p(fixed.x + Math.cos(angle) * orbit, fixed.y + Math.sin(angle) * orbit))
-      const steps = this.performance.light ? 32 : 64
+      const steps = 24
       for (let i = 0; i < steps; i++) {
         const angle = (i * TAU) / steps
-        fx.line([point(angle), point(angle + (TAU / steps) * 0.48)], ink[fixed.color], clamp(unit * .022, .8, 2.2), .52)
+        fx.line([point(angle), point(angle + (TAU / steps) * 0.48)], ink[fixed.color], clamp(unit * .034, 1, 2.6), .60)
       }
     }
-    const size = unit * .68 * clamp(scene.planetScale, .1, 6)
+    const size = unit * .47 * clamp(scene.planetScale, .1, 6)
     if (!preview) {
-      this.drawTrails(camera, time, planets, size, clamp(30 / (next?.bpm || 120), .09, .36))
+      this.drawTrails(camera, time, index, planets, size, clamp(30 / (next?.bpm || 120), .09, .36))
       this.drawLabels(camera, time, drawTile)
     }
     for (const planet of planets) {
@@ -477,7 +477,7 @@ export class StageRenderer {
         size,
       })
     }
-    if (fixed && !preview && /Miss|Too|Very/.test(view.judgment ?? ''))
+    if (fixed && !preview && /Miss|Too|Overload/.test(view.judgment ?? ''))
       fx.burst(
         projectPlanet(fixed),
         time - this.hitTime,
@@ -517,11 +517,16 @@ export class StageRenderer {
     const base = parseColor(tile.color, 0xc8bddb)
     const color = mix(base, 0xffffff, light)
     const fx = this.effects
-    if (light && !this.performance.light) {
+    if (light) {
+      // Outer edges carry the glow along the route without a halo at every tile seam.
       const half = top.length / 2
       for (const edge of [top.slice(0, half), top.slice(half)]) {
-        fx.line(edge, color, camera.unit * .16, alpha * light * .09)
-        fx.line(edge, color, camera.unit * .075, alpha * light * .19)
+        if (!this.performance.light) {
+          fx.line(edge, color, camera.unit * .90, alpha * light * .045)
+          fx.line(edge, color, camera.unit * .60, alpha * light * .085)
+        }
+        fx.line(edge, color, camera.unit * .36, alpha * light * .14)
+        fx.line(edge, color, camera.unit * .17, alpha * light * .20)
       }
     }
     fx.face(top, color, alpha)
@@ -599,12 +604,23 @@ export class StageRenderer {
       return true
     })
   }
-  private drawTrails(camera: CameraSystem, time: number, planets: Planet[], size: number, life: number) {
+  private drawTrails(camera: CameraSystem, time: number, index: number, planets: Planet[], size: number, life: number) {
     // Keep the two colors in world space so the previous arc survives the pivot swap.
     const last = this.trail.at(-1)
-    if (last && (time < last.time || time - last.time > life)) this.trail.length = 0
+    if (last && (time < last.time || time - last.time > life || index < last.index || index > last.index + 1)) {
+      this.trail.length = 0
+    } else if (last && this.chart && index === last.index && !this.chart.tiles[index + 1]?.free) {
+      // Sample the swept arc between displayed frames. Do not interpolate across a tap or a teleport.
+      const delta = time - last.time
+      const bpm = this.chart.tiles[index + 1]?.bpm ?? this.chart.bpm
+      const pieces = Math.min(8, Math.ceil(delta * bpm / 4))
+      for (let i = 1; i < pieces; i++) {
+        const t = last.time + delta * i / pieces
+        this.trail.push({ time: t, index, planets: samplePlanets(this.chart, index, t) })
+      }
+    }
     if (!this.trail.length || time > this.trail.at(-1)!.time + .003)
-      this.trail.push({ time, planets })
+      this.trail.push({ time, index, planets })
     while (this.trail.length && this.trail[0].time < time - life) this.trail.shift()
     for (const planet of planets) {
       let path: TrailPoint[] = []
@@ -630,11 +646,18 @@ export class StageRenderer {
     for (let i = 0; i < path.length; i++) {
       const before = path[Math.max(0, i - 1)], after = path[Math.min(path.length - 1, i + 1)]
       const dx = after.x - before.x, dy = after.y - before.y
-      const scale = size * .4 * path[i].strength / Math.max(.01, Math.hypot(dx, dy))
+      const scale = size * .47 * Math.sqrt(path[i].strength) / Math.max(.01, Math.hypot(dx, dy))
       left.push(p(path[i].x - dy * scale, path[i].y + dx * scale))
       right.push(p(path[i].x + dy * scale, path[i].y - dx * scale))
     }
-    this.effects.face([...left, ...right.reverse()], color, .83 * path[path.length - 1].strength)
+    // Fade the old end independently of the solid, round head of the planet.
+    const bands = Math.min(this.performance.light ? 3 : 6, path.length - 1)
+    for (let band = 0; band < bands; band++) {
+      const first = Math.floor((path.length - 1) * band / bands)
+      const end = Math.floor((path.length - 1) * (band + 1) / bands)
+      const strength = (path[first].strength + path[end].strength) / 2
+      this.effects.face([...left.slice(first, end + 1), ...right.slice(first, end + 1).reverse()], color, .20 + .76 * strength)
+    }
   }
   private present() {
     const gl = this.gl

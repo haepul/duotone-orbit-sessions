@@ -1,6 +1,6 @@
 # DUOTONE · Orbit Sessions
 
-[브라우저에서 플레이](https://haepul.github.io/duotone-orbit-sessions/) · [이미지와 음원이 들어 있는 예제 ZIP](https://haepul.github.io/duotone-orbit-sessions/First-Light.zip)
+[브라우저에서 플레이](https://haepul.github.io/duotone-orbit-sessions/) · [First Light 플레이 영상](https://haepul.github.io/duotone-orbit-sessions/first-light-play.mp4) · [이미지와 음원이 들어 있는 예제 ZIP](https://haepul.github.io/duotone-orbit-sessions/First-Light.zip)
 
 크롬북이나 PC에서 위 링크를 열고 곡을 고릅니다. 커스텀 레벨은 **ZIP 맵 가져오기 → 파일 선택**에서 압축 파일을 그대로 열면 됩니다. 호환성 보고서에서 음원·이미지와 이벤트 지원 여부를 확인한 뒤 재생하세요. 브라우저가 선택한 파일을 기기 안에서 처리합니다.
 

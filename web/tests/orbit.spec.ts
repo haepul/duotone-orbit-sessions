@@ -41,3 +41,28 @@ test('both trails remain visible at a pivot swap and judgments stay on their lan
   expect(result.afterPan).toBeLessThan(result.atHit)
   expect(result.expired && result.cleared).toBe(true)
 })
+
+test('a sparse frame on a fast turn draws the intervening arc', async ({page}) => {
+  await page.route('**/sparse-orbit', route => route.fulfill({contentType:'text/html',
+    body:'<main style="position:relative;width:720px;height:500px"></main>'}))
+  await page.goto('/sparse-orbit')
+  const pixel = await page.evaluate(async () => {
+    const {StageRenderer} = await import('/src/render.ts')
+    const {compileChart, samplePlanets} = await import('/src/chart.ts')
+    const {followTrack} = await import('/src/track-geometry.ts')
+    const host = document.querySelector('main')!
+    const stage = new StageRenderer(host)
+    const chart = compileChart({angleData:[0,0,0,90],settings:{bpm:600},actions:[],decorations:[]})
+    stage.setChart(chart)
+    for (const t of [.004, .074]) stage.setView({state:'playing',currentIndex:1,visualTime:t})
+    const camera = followTrack(chart.tiles, 1, .074)
+    const planet = samplePlanets(chart, 1, .039).find(p => !p.fixed)!
+    const ctx = host.querySelectorAll('canvas')[1].getContext('2d')!
+    const [r,g,b,a] = ctx.getImageData(Math.round(360+(planet.x-camera.x)*50),
+      Math.round(250+(planet.y-camera.y)*50),1,1).data
+    stage.destroy()
+    return {contrast:planet.color==='fire'?r-b:b-r, alpha:a}
+  })
+  expect(pixel.contrast).toBeGreaterThan(65)
+  expect(pixel.alpha).toBeGreaterThan(120)
+})
